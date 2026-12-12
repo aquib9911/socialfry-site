@@ -53,6 +53,7 @@ img,svg,canvas{display:block}
 .grain{position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:900;opacity:.11;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation:grain 1s steps(6) infinite}
+@media (pointer:coarse),(max-width:700px){.grain{inset:0;width:100%;height:100%;animation:none}}   /* phones: static grain, no giant moving layer */
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
 
 /* ---------- cursor ---------- */
@@ -70,7 +71,10 @@ img,svg,canvas{display:block}
 
 /* ---------- loader (opening logo sequence) ---------- */
 .loader{position:fixed;inset:0;z-index:950;background:var(--ink);color:var(--sand);display:grid;place-items:center}
-.loader__sticker{width:clamp(150px,16rem,260px);height:clamp(150px,16rem,260px);will-change:transform}
+/* the opening star: floats over the loader, then flies into the O of the wordmark */
+.intro-star{position:fixed;left:50%;top:50%;z-index:960;width:clamp(230px,42vw,540px);pointer-events:none;will-change:transform}
+.intro-star img{width:100%;height:auto;will-change:transform}
+body:not(.is-loading) .intro-star{display:none}
 .loader__mask{display:block;overflow:hidden}
 .loader__top{position:absolute;left:var(--pad);right:var(--pad);top:var(--pad);display:flex;justify-content:space-between;gap:20px;opacity:.6}
 .loader__btm{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + 6px);display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
@@ -84,7 +88,6 @@ img,svg,canvas{display:block}
 .loader__bar i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:0 50%}
 .loader__skip{position:absolute;left:0;right:0;margin:auto;width:max-content;bottom:calc(var(--pad) + 6px);color:var(--sand);opacity:.55;transition:opacity .3s}
 .loader__skip:hover{opacity:1}
-.loader__sticker svg{width:100%;height:100%;animation:spin 6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- header ---------- */
@@ -154,7 +157,8 @@ a:hover .roll__in,.roll:hover .roll__in{transform:translateY(-100%)}
   width:1.05em;height:1.05em;border:.1em solid currentColor;border-radius:50%;display:grid;place-items:center;font-weight:800}
 .mark__reg b{font-size:.62em}
 .mark__orbit{position:absolute;pointer-events:none;width:0;height:0;z-index:10}
-.burst{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;color:var(--accent);overflow:visible;will-change:transform}
+.hero .mark__l[data-l="O"] .h{visibility:hidden}   /* the star stands in for the O */
+.burst{position:absolute;left:0;top:0;width:60px;height:auto;max-width:none;will-change:transform}
 
 /* editorial top row: shares the band's 3-column grid so every edge lines up */
 .hero__top{position:relative;display:grid;grid-template-columns:minmax(160px,31%) 1fr minmax(150px,auto);align-items:start;padding:clamp(16px,1.6vw,22px) 8px 0;margin-bottom:auto}
@@ -378,19 +382,6 @@ a:hover .roll__in,.roll:hover .roll__in{transform:translateY(-100%)}
     <span class="loader__mask"><span class="label">Social-first creative studio</span></span>
     <span class="loader__mask"><span class="label">Est. 2019</span></span>
   </div>
-  <div class="loader__sticker" aria-hidden="true">
-    <svg viewBox="0 0 120 120">
-      <defs><path id="ring" d="M60 60m-49 0a49 49 0 1 1 98 0a49 49 0 1 1-98 0"/></defs>
-      <circle cx="60" cy="60" r="59" fill="#d3c5b1"/>
-      <text font-family="JetBrains Mono, monospace" font-size="8.4" font-weight="500" letter-spacing="2.6" fill="#151515"><textPath href="#ring">SOCIALFRY ✺ SERVED HOT ✺ SOCIALFRY ✺ SERVED HOT ✺</textPath></text>
-      <circle cx="60" cy="60" r="41" fill="none" stroke="#151515" stroke-width="2.4"/>
-      <g transform="translate(60 60) scale(.92) translate(-60 -60)">
-        <path d="M60 27C72 25 81 32 87 40C94 48 96 59 91 68C87 77 79 85 67 87C55 90 42 88 35 80C27 71 24 59 29 49C34 38 46 28 60 27Z" fill="#151515"/>
-        <circle cx="64" cy="57" r="12.5" fill="#ff5b1f"/>
-        <circle cx="59.5" cy="52.5" r="3" fill="#d3c5b1"/>
-      </g>
-    </svg>
-  </div>
   <div class="loader__btm" aria-hidden="true">
     <span class="loader__mask"><span class="loader__status label" data-status>Heating the pan</span></span>
     <span class="loader__mask"><span class="loader__count" data-count></span></span>
@@ -398,6 +389,7 @@ a:hover .roll__in,.roll:hover .roll__in{transform:translateY(-100%)}
   <div class="loader__bar" aria-hidden="true"><i></i></div>
   <button class="loader__skip label" type="button">Skip intro ↘</button>
 </div>
+<div class="intro-star" aria-hidden="true"><img src="assets/star-intro.png" alt="" fetchpriority="high"></div>
 
 <!-- ======================= HEADER ======================= -->
 <header class="hdr">
@@ -448,7 +440,7 @@ a:hover .roll__in,.roll:hover .roll__in{transform:translateY(-100%)}
   <h1 class="mark" data-fit aria-label="SOCIALFRY">
     <span class="mark__row" data-word="SOCIALFRY"></span>
     <span class="mark__reg"><b>R</b></span>
-    <span class="mark__orbit" data-orbit><svg class="burst" viewBox="-50 -50 100 100" aria-hidden="true"><path fill="currentColor" data-burst/></svg></span>
+    <span class="mark__orbit" data-orbit><img class="burst" src="assets/star-intro.png" alt="" aria-hidden="true"></span>
   </h1>
 
   <div class="band">
@@ -634,6 +626,8 @@ if (lenis) ScrollTrigger.addEventListener('refresh', () => lenis.resize());
 let velocity = 0;
 if (lenis) lenis.on('scroll', e => { velocity = e.velocity; });
 else { let ly = scrollY; addEventListener('scroll', () => { velocity = scrollY - ly; ly = scrollY; }, { passive: true }); }
+// per-frame work only runs while its element is on (or near) the screen
+const onScreen = el => { const o = { v: true }; if (el && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => { o.v = e.isIntersecting; }, { rootMargin: '120px' }).observe(el); return o; };
 
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href'); if (id.length < 2) return;
@@ -647,11 +641,6 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
 $$('[data-word]').forEach(row => {
   row.innerHTML = [...row.dataset.word].map(c => `<span class="mark__l" data-l="${c}"><span class="h h--t">${c}</span><span class="h h--b" aria-hidden="true">${c}</span></span>`).join('');
 });
-(() => { // 10-point sizzle burst
-  const pts = [], N = 10;
-  for (let i = 0; i < N * 2; i++) { const a = i * Math.PI / N - Math.PI / 2, r = i % 2 ? 29 : 50; pts.push((Math.cos(a) * r).toFixed(2) + ' ' + (Math.sin(a) * r).toFixed(2)); }
-  $('[data-burst]').setAttribute('d', 'M' + pts.join('L') + 'Z');
-})();
 
 /* ---------------- fit wordmarks ---------------- */
 function fit() {
@@ -671,10 +660,13 @@ function placeOrbit() {
   while (n && n !== m) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
   orb.style.left = (x + O.offsetWidth / 2) + 'px';
   orb.style.top = (y + O.offsetHeight * 0.5) + 'px';
-  const size = O.offsetHeight * 0.5, burst = $('.burst', orb);
-  Object.assign(burst.style, { width: size + 'px', height: size + 'px', margin: (-size / 2) + 'px 0 0 ' + (-size / 2) + 'px' });
+  // the star takes the O's place, a touch wider than the letter (picture is 720x503)
+  const w = O.offsetWidth * 1.22, h = w * 503 / 720, burst = $('.burst', orb);
+  Object.assign(burst.style, { width: w + 'px', margin: (-h / 2) + 'px 0 0 ' + (-w / 2) + 'px' });
 }
-addEventListener('resize', () => { fit(); ScrollTrigger.refresh(); });
+let fitW = innerWidth;
+addEventListener('resize', () => { if (innerWidth === fitW) return; fitW = innerWidth; fit(); ScrollTrigger.refresh(); });
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 /* ---------------- cursor ---------------- */
 const cur = $('.cursor');
@@ -767,8 +759,9 @@ $$('[data-marq]').forEach(m => {
   const fill = () => { let guard = 0; while (track.scrollWidth < m.clientWidth * 2 + unit() && guard++ < 40) base.forEach(n => track.appendChild(n.cloneNode(true))); };
   fill(); addEventListener('resize', fill);
   document.fonts && document.fonts.ready.then(fill);
-  let x = 0, dir = 1; const speed = parseFloat(m.dataset.speed || 1);
+  let x = 0, dir = 1; const speed = parseFloat(m.dataset.speed || 1); const vis = onScreen(m);
   gsap.ticker.add((t, dt) => {
+    if (!vis.v) return;
     if (Math.abs(velocity) > .2) dir = Math.sign(velocity);
     const boost = Math.min(Math.abs(velocity) * 0.35, 14);
     x -= (speed * 0.06 * dt) * dir + boost * Math.sign(speed) * dir;
@@ -781,7 +774,7 @@ $$('[data-marq]').forEach(m => {
 /* ---------------- pixel band canvas ---------------- */
 (() => {
   const c = $('[data-pix]'), ctx = c.getContext('2d');
-  let W, H, cell, cols, rows, dpr = Math.min(devicePixelRatio, 2);
+  let W, H, cell, cols, rows, dpr = Math.min(devicePixelRatio, fine ? 2 : 1.5); const vis = onScreen(c);
   const size = () => { W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); cell = Math.max(8, H / 7); cols = Math.ceil(W / cell); rows = Math.ceil(H / cell); };
   size(); addEventListener('resize', size);
   let mx = -1, my = -1;
@@ -789,6 +782,7 @@ $$('[data-marq]').forEach(m => {
   c.parentElement.addEventListener('mouseleave', () => { mx = my = -1; });
   const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); ctx.fill(); };
   gsap.ticker.add(time => {
+    if (!vis.v) return;
     const t = time * 0.9;
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#151515';
     for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
@@ -819,8 +813,8 @@ $$('[data-words]').forEach(p => { p.innerHTML = p.textContent.trim().split(/\s+/
 (() => {
   const g = $('[data-meridians]'); const N = 6; const els = [];
   for (let i = 0; i < N; i++) { const e = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse'); e.setAttribute('cx', 0); e.setAttribute('cy', 0); e.setAttribute('ry', 42); g.appendChild(e); els.push(e); }
-  let a = 0;
-  gsap.ticker.add((t, dt) => { a += dt * 0.0006 + Math.abs(velocity) * 0.002; els.forEach((e, i) => { const ph = a + i * Math.PI / N; e.setAttribute('rx', Math.abs(Math.cos(ph)) * 42); }); });
+  let a = 0; const vis = onScreen(g.ownerSVGElement || g);
+  gsap.ticker.add((t, dt) => { if (!vis.v) return; a += dt * 0.0006 + Math.abs(velocity) * 0.002; els.forEach((e, i) => { const ph = a + i * Math.PI / N; e.setAttribute('rx', Math.abs(Math.cos(ph)) * 42); }); });
 })();
 
 /* ---------------- deck of cards ---------------- */
@@ -892,7 +886,9 @@ $$('[data-words]').forEach(p => { p.innerHTML = p.textContent.trim().split(/\s+/
   area.addEventListener('pointerdown', e => { drag = true; px = e.clientX; py = e.clientY; area.setPointerCapture(e.pointerId); });
   area.addEventListener('pointermove', e => { if (!drag) return; s.vy = (e.clientX - px) * .35; s.vx = -(e.clientY - py) * .35; px = e.clientX; py = e.clientY; });
   area.addEventListener('pointerup', () => { drag = false; });
+  const vis = onScreen(area);
   gsap.ticker.add(() => {
+    if (!vis.v && !drag) return;
     if (!drag) { s.vx *= .94; s.vy *= .95; s.rx += (REST.rx - s.rx) * .03; s.ry += (REST.ry + Math.round((s.ry - REST.ry) / 90) * 90 - s.ry) * .025; }
     s.rx += s.vx; s.ry += s.vy + velocity * 0.08;
     const k = sc.p - .5;   // 0 when the panel is centred: the cube rests in its pose there and turns either side
@@ -902,8 +898,8 @@ $$('[data-words]').forEach(p => { p.innerHTML = p.textContent.trim().split(/\s+/
 
 /* ---------------- footer star + clock ---------------- */
 (() => {
-  let r = 0; const st = $('[data-footstar]');
-  gsap.ticker.add((t, dt) => { r += dt * 0.02 + velocity * 0.4; st.style.transform = `rotate(${r}deg)`; });
+  let r = 0; const st = $('[data-footstar]'); const vis = onScreen(st);
+  gsap.ticker.add((t, dt) => { if (!vis.v) return; r += dt * 0.02 + velocity * 0.4; st.style.transform = `rotate(${r}deg)`; });
   const clk = $('[data-clock]');
   const tick = () => clk.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
   tick(); setInterval(tick, 1000);
@@ -992,8 +988,8 @@ function splitLines(el) {
 }
 
 /* ---------------- opening sequence ----------------
-   LOAD   ink screen · labels rise · egg sticker spins in · odometer + status track real loading
-   EXIT   labels drop away · sticker pops and spins out · the ink is a giant burst that collapses into the "O"
+   LOAD   ink screen · labels rise · the iridescent star grows in and floats · odometer + status track real loading
+   EXIT   labels drop away · the ink wipes up · the star flies down into the "O" and stays there
    TYPE   letters slice together: top halves drop in, bottom halves rise up, from the centre out
    UI     rule draws · headline lines rise · labels decode · band unfolds · header settles      */
 function intro() {
@@ -1019,10 +1015,13 @@ function intro() {
     if (p.v < 1) swapStatus(phrases[Math.min(3, Math.floor(p.v * 4))]);
   };
 
-  // loader entrance
+  // loader entrance: the star grows in from nothing, then floats gently while the page loads
+  const star = $('.intro-star'), starImg = $('img', star);
+  gsap.set(star, { xPercent: -50, yPercent: -50, force3D: true });
+  const floatTw = gsap.fromTo(starImg, { y: 7, rotation: -2.5 }, { y: -7, rotation: 2.5, duration: 1.9, ease: 'sine.inOut', yoyo: true, repeat: -1, force3D: true });
   gsap.timeline({ defaults: { ease: 'expo.out' } })
     .from('.loader__top .label', { yPercent: 120, opacity: 0, duration: .9, stagger: .06 })
-    .fromTo('.loader__sticker', { scale: 0, rotation: -160 }, { scale: 1, rotation: 0, duration: 1.2 }, .05)
+    .fromTo(star, { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: 1.5 }, .05)
     .from('.loader__status, .loader__count', { yPercent: 60, opacity: 0, duration: .9, stagger: .08 }, .15)
     .from('.loader__skip', { opacity: 0, duration: .6 }, .6);
   const crawl = gsap.to(p, { v: .87, duration: fast ? .5 : 2.1, ease: 'power2.out', onUpdate: draw });
@@ -1032,6 +1031,7 @@ function intro() {
     new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })),
     new Promise(r => { if (window.__starReady) r(); addEventListener('sf:star-ready', r, { once: true }); setTimeout(r, 4500); }),
     new Promise(r => setTimeout(r, fast ? 450 : 1800)),           // minimum time on screen
+    $('.burst').decode ? $('.burst').decode().catch(() => {}) : Promise.resolve(),
   ]);
   const skip = new Promise(r => $('.loader__skip').addEventListener('click', () => { skipped = true; r(); }, { once: true }));
 
@@ -1041,6 +1041,7 @@ function intro() {
   });
 
   function reveal() {
+    scrollTo(0, 0); lenis && lenis.scrollTo(0, { immediate: true, force: true });   // the star must land in the hero, whatever the browser restored
     fit(); scenes(); splitLines($('.hero__lead'));   // scenes first: the lead's own masks stay out of the scroll reveals
 
     const burst = $('.burst'), rows = $('.hero .mark__row');
@@ -1067,24 +1068,28 @@ function intro() {
     gsap.set('.glyph-down', { y: -40, opacity: 0 });
     gsap.set(bars, { scaleY: 0, transformOrigin: '50% 100%' });
 
-    // the ink burst: centred on screen, scaled until its inner corners clear the viewport
+    // where the star lands: the hero's own star in the O (hidden until the flying one arrives)
+    gsap.set(burst, { autoAlpha: 0 });
+    // (the flying star is centred on screen; measure its untransformed width so a skip mid-entrance still lands true)
     const b = burst.getBoundingClientRect();
-    const dx = innerWidth / 2 - (b.left + b.width / 2), dy = innerHeight / 2 - (b.top + b.height / 2);
-    const cover = (Math.hypot(innerWidth, innerHeight) / 2) / (b.width / 2 * 0.58) * 1.12;
-    gsap.set(burst, { x: dx, y: dy, scale: cover, rotation: -150, color: '#151515' });
+    const dx = (b.left + b.width / 2) - innerWidth / 2, dy = (b.top + b.height / 2) - innerHeight / 2;
+    const land = b.width / star.offsetWidth;
 
     const tl = gsap.timeline({ defaults: { ease: 'expo.inOut' } });
     if (reduce) tl.timeScale(20); else if (skipped) tl.timeScale(2.4); else if (fast) tl.timeScale(1.35);
 
     tl.to('.loader__top .label, .loader__status, .loader__count, .loader__skip', { yPercent: 120, opacity: 0, duration: .6, stagger: .035, ease: 'expo.in' }, 0)
       .to('.loader__bar', { scaleY: 0, transformOrigin: '50% 100%', duration: .4, ease: 'power2.in' }, .1)
-      .to('.loader__sticker', { scale: 1.1, duration: .3, ease: 'power2.out' }, .05)
-      .to('.loader__sticker', { scale: 0, rotation: 220, duration: .55, ease: 'back.in(1.7)' }, .35)
-      .set('.loader', { display: 'none' })                 // the burst underneath is the same ink
-      .addLabel('shrink')
-      .to(burst, { x: 0, y: 0, scale: 1, rotation: 0, duration: 1.5 }, 'shrink')
-      .to(burst, { color: '#ff5b1f', duration: .4, ease: 'power1.out' }, 'shrink+=1.12')
-      .to(burst, { scale: 1.32, duration: .16, ease: 'power2.out', yoyo: true, repeat: 1 }, 'shrink+=1.5')
+      .add(() => floatTw.kill(), 0)
+      .to(starImg, { y: 0, rotation: 0, duration: .5, ease: 'power2.out' }, 0)          // settle the float
+      .to(star, { scale: 1.08, duration: .4, ease: 'power2.out' }, .05)                 // small breath in
+      .addLabel('shrink', .45)
+      .to('.loader', { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.25, ease: 'expo.inOut' }, 'shrink')   // ink wipes up off the page
+      .to(star, { x: dx, y: dy, scale: land, rotation: 0, duration: 1.5, ease: 'expo.inOut' }, 'shrink')   // star flies into the O
+      .set('.loader', { display: 'none' }, 'shrink+=1.25')
+      .set(burst, { autoAlpha: 1 }, 'shrink+=1.5')
+      .set(star, { display: 'none' }, 'shrink+=1.5')
+      .to(burst, { scale: 1.14, duration: .2, ease: 'power2.out', yoyo: true, repeat: 1 }, 'shrink+=1.5')
       .to(rows, { scale: 1, duration: 1.7, ease: 'expo.out' }, 'shrink+=.5')
       .to(tops, { yPercent: 0, duration: 1.3, stagger: { each: .05, from: 'center' }, ease: 'expo.out' }, 'shrink+=.55')
       .to(bots, { yPercent: 0, duration: 1.3, stagger: { each: .05, from: 'center' }, ease: 'expo.out' }, 'shrink+=.62')
@@ -1113,8 +1118,13 @@ function intro() {
         document.body.classList.remove('is-loading');
         gsap.set(['.band__pix', '.band .marq'], { clearProps: 'clipPath' });
         lenis && lenis.start(); ScrollTrigger.refresh(); lenis && lenis.resize();
-        let rot = 0;   // the burst keeps sizzling: slow spin, faster with scroll
-        gsap.ticker.add((t, dt) => { rot += dt * 0.03 + Math.abs(velocity) * 0.5; gsap.set(burst, { rotation: rot }); });
+        // the star in the O rocks gently and leans into the scroll
+        const vis = onScreen($('.hero')); let lean = 0;
+        gsap.ticker.add(t => {
+          if (!vis.v) return;
+          lean += (Math.max(-28, Math.min(28, velocity * 0.9)) - lean) * 0.08;
+          gsap.set(burst, { rotation: Math.sin(t * 0.9) * 6 + lean, force3D: true });
+        });
       });
   }
 }
@@ -1145,7 +1155,7 @@ const fineHover = matchMedia('(pointer: fine)').matches;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 2));
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
 camera.position.z = 7.4;
@@ -1456,7 +1466,9 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   fitScale = Math.min(1, camera.aspect / 1.5);   // shrink on narrow screens
+  dirty = true;
 }
+var dirty = true, lastScale = -1;
 resize(); addEventListener('resize', resize);
 
 /* ---------- interaction state ---------- */
@@ -1527,6 +1539,10 @@ renderer.setAnimationLoop(now => {
   const g = 1 - Math.pow(1 - grow, 3);
   group.scale.setScalar(POP * fitScale * (0.3 + 0.7 * g));
 
+  // the star only changes size with the scroll: skip the draw when nothing moved
+  const sc = group.scale.x;
+  if (!dirty && Math.abs(sc - lastScale) < 1e-4) return;
+  dirty = false; lastScale = sc;
   rotEl.textContent = (((group.rotation.z * 57.2958) % 360 + 360) % 360).toFixed(1).padStart(5, '0');
   renderer.render(scene, camera);
 });
