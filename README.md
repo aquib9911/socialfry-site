@@ -20,7 +20,6 @@ Open http://localhost:5173
 ## Files
 - `index.html` – the whole site: markup, styles and scripts. The Form Study star image is embedded in it, so it works even if `assets/` is missing.
 - `assets/star-form.png` – the source image for the Form Study star (fallback copy).
-- `assets/star-intro.png` – the star used in the opening animation and as the "O" in the wordmark.
 - `vendor/` – libraries, kept local so the site has no outside dependencies:
   - `gsap.min.js` + `ScrollTrigger.min.js` (GSAP 3.12.5) – timelines and scroll-linked animation
   - `lenis.min.js` – smooth scrolling
@@ -30,7 +29,7 @@ Open http://localhost:5173
 `#top` hero · `#about` studio + Form Study · `#caps` capabilities · `#work` selected work · `#friends` partner cube · `#contact` footer
 
 ## Motion details
-- **Intro:** the iridescent star grows in on a dark screen and floats while a loader counts up. Then the dark screen wipes up and the star flies down into the SOCIALFRY wordmark, where it takes the place of the "O" and rocks gently, leaning into the scroll. The letters slice together around it. "Skip intro" jumps straight to the page.
+- **Intro:** a round SOCIALFRY badge spins in on a dark screen while a loader counts up. Then the badge spins out and the dark screen itself becomes a giant 10-point burst that turns and collapses into the "O" of the SOCIALFRY wordmark, flashing orange as it lands. The letters slice together around it, and the burst keeps slowly spinning, faster as you scroll. "Skip intro" jumps straight to the page.
 - **Form Study:** a 3D iridescent star built from `assets/star-form.png`. It starts small and grows to full size as you scroll it into view, breaking out of the black panel. No cursor effects.
 - **Capabilities:** on hover a dark fill sweeps up through the row and the text flips to sand.
 - **Work:** the section pins while the project cards fan and slide past a scrolling marquee.
@@ -39,7 +38,7 @@ Open http://localhost:5173
 - **Theme:** the page shifts from sand to dark as you scroll into the work and friends sections.
 
 ## Smoothness
-- Animations that run every frame (marquees, pixel band, globe, cube, footer star, the star in the "O") pause while they are off screen.
+- Animations that run every frame (marquees, pixel band, globe, cube, footer star, the burst in the "O") pause while they are off screen.
 - The Form Study star only redraws when its size changes, and uses a lighter resolution on phones.
 - Phones don't re-measure the page when the address bar slides in and out, and the grain overlay stays still there.
 
